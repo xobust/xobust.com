@@ -41,12 +41,20 @@ for (const path of pages) {
   }
 }
 
-// --- 404 page: a standalone title card that loads its fonts from a CDN ---
+// --- 404 page: a standalone title card ---
 {
-  const page = await openPage('/404.html', desktop, () => {});
+  const page = await open('/404.html', desktop);
   await page.waitForTimeout(2500); // let the text type out
   check(await page.locator('.card').isVisible(), '404: card is not visible');
   if (SHOTS) await page.screenshot({ path: join(SHOTS, '404.png') });
+  const loaded = await page.evaluate(async () => {
+    await Promise.all([...document.fonts].map((font) => font.load()));
+    return [...document.fonts].filter((font) => font.status === 'loaded').length;
+  });
+  check(loaded === 2, `404: ${loaded} of 2 fonts load`);
+  await page.keyboard.press('Tab');
+  check(await page.locator('.home').evaluate((link) => link === document.activeElement), '404: no keyboard link home');
+  if (SHOTS) await page.screenshot({ path: join(SHOTS, '404-focus.png') });
   await page.locator('.card').click();
   await page.waitForURL('**/');
   check(await page.locator('h1').isVisible(), '404: click does not lead home');
@@ -60,7 +68,6 @@ const frame = (page) => page.locator('.demo canvas').screenshot();
   check(await page.locator('.demo.is-running').count(), 'demo: did not start');
   const effect = page.locator('[data-control="effect"]');
   const pause = page.locator('[data-control="pause"]');
-  const sound = page.locator('[data-control="sound"]');
   check(await effect.textContent() === 'Torus', 'demo: should open on the torus');
 
   await pause.click();
@@ -74,10 +81,6 @@ const frame = (page) => page.locator('.demo canvas').screenshot();
   await pause.click();
   await page.waitForTimeout(300);
   check(!still.equals(await frame(page)), 'demo: does not resume');
-  await sound.click();
-  check(await sound.getAttribute('aria-pressed') === 'true', 'demo: sound does not start');
-  await sound.click();
-  check(await sound.getAttribute('aria-pressed') === 'false', 'demo: sound does not stop');
 
   await page.locator('.theme-toggle').click();
   const theme = await page.evaluate(() => document.documentElement.dataset.theme);

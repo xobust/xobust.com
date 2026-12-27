@@ -5,7 +5,6 @@
 import sceneSource from './scene.frag?raw';
 import postSource from './post.frag?raw';
 import { createPass, type Pass } from './webgl';
-import { BPM, createChiptune, type Chiptune } from './chiptune';
 
 const EFFECTS = ['Torus', 'Tunnel']; // same order as effect() in scene.frag
 const EFFECT_SECONDS = 14;
@@ -24,7 +23,6 @@ export function startDemo(section: HTMLElement): boolean {
   const button = (name: string) => section.querySelector<HTMLButtonElement>(`[data-control="${name}"]`)!;
   const effectButton = button('effect');
   const pauseButton = button('pause');
-  const soundButton = button('sound');
 
   // --- One oversized triangle covers the screen; both passes draw it ---
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
@@ -67,7 +65,6 @@ export function startDemo(section: HTMLElement): boolean {
   let time = 3;          // drives the motion
   let schedule = 0;      // decides which effect is showing
   let shownEffect = -1;
-  let music: Chiptune | null = null;
   const target = [0.5, 0.5];
   const pointer = [0.5, 0.5];
 
@@ -76,11 +73,6 @@ export function startDemo(section: HTMLElement): boolean {
     const index = Math.floor(schedule / EFFECT_SECONDS) % EFFECTS.length;
     const dissolve = ((schedule % EFFECT_SECONDS) - (EFFECT_SECONDS - DISSOLVE_SECONDS)) / DISSOLVE_SECONDS;
     return index + Math.min(0.999, Math.max(0, dissolve));
-  }
-
-  /** 1 on each beat of the music, falling to 0. */
-  function beat() {
-    return music?.playing ? (1 - ((music.elapsed * BPM) / 60) % 1) ** 4 : 0;
   }
 
   function draw() {
@@ -95,7 +87,6 @@ export function startDemo(section: HTMLElement): boolean {
     gl!.uniform2f(scene!.uniform('u_mouse'), pointer[0], pointer[1]);
     gl!.uniform1f(scene!.uniform('u_time'), time);
     gl!.uniform1f(scene!.uniform('u_scene'), sceneValue);
-    gl!.uniform1f(scene!.uniform('u_beat'), beat());
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
 
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, null);
@@ -158,13 +149,6 @@ export function startDemo(section: HTMLElement): boolean {
     if (paused) draw();
   });
 
-  soundButton.addEventListener('click', () => {
-    music ??= createChiptune();
-    if (music.playing) music.stop();
-    else music.start();
-    soundButton.setAttribute('aria-pressed', String(music.playing));
-  });
-
   // --- Watchers ---
   section.addEventListener('pointermove', (event) => {
     const rect = canvas.getBoundingClientRect();
@@ -177,7 +161,6 @@ export function startDemo(section: HTMLElement): boolean {
   canvas.addEventListener('webglcontextlost', () => {
     paused = true;
     update();
-    music?.stop();
     section.classList.remove('is-running');
   });
 

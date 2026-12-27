@@ -11,7 +11,6 @@ uniform vec2  u_mouse;       // 0..1 on the demo screen, smoothed in JS
 uniform vec2  u_offset;      // where the effect is centred, so it clears the text
 uniform float u_zoom;        // size of the torus, 1 = fills most of the height
 uniform float u_scene;       // 0 torus, 1 tunnel (+ fraction = transition)
-uniform float u_beat;        // 1 on each beat, decaying to 0
 
 const float PI = 3.14159265;
 
@@ -100,6 +99,5 @@ void main() {
     vec3 next = effect(mod(current + 1.0, 2.0), p, u_time);
     col = mix(col, next, step(hash(floor(gl_FragCoord.xy / 3.0)), progress));
   }
-  col *= 1.0 + 0.08 * u_beat;
   gl_FragColor = vec4(col, 1.0);
 }

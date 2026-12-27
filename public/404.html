@@ -5,15 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>404 — Page Not Found</title>
 
-  <!-- Web fallback for the Japanese line (used only if Matisse EB isn't installed) -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-jp@5/900.css">
-
   <style>
     /* Web fallback for Century Schoolbook: URW Century Schoolbook L (GPL clone) */
     @font-face {
       font-family: "Century Schoolbook Web";
-      src: url("https://cdn.jsdelivr.net/npm/century-schoolbook-l@1.0.0/fonts/CenturySchL-Bold.woff2") format("woff2");
+      src: url("/fonts/CenturySchL-Bold.woff2") format("woff2");
       font-weight: 700 900;
+      font-display: swap;
+    }
+
+    /* Web fallback for the Japanese line (used only if Matisse EB isn't installed) */
+    @font-face {
+      font-family: "Noto Serif JP";
+      src: url("/fonts/NotoSerifJP-404.woff2") format("woff2");
+      font-weight: 900;
       font-display: swap;
     }
 
@@ -163,6 +168,29 @@
       line-height: 1;
     }
 
+    /* The whole page is a link home; this one is for keyboards and screen readers */
+    .home {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .home:focus-visible {
+      z-index: 2;
+      top: 24px;
+      right: 24px;
+      width: auto;
+      height: auto;
+      padding: 12px 16px;
+      clip-path: none;
+      color: #fff;
+      font: 700 16px/1 var(--font-code);
+      outline: 2px solid #fff;
+    }
+
     /* Soft vignette, like light falling off at the edge of a projected frame */
     body::after {
       content: "";
@@ -233,6 +261,7 @@
     <div class="code"><span style="--i:0">C</span><span style="--i:1">O</span><span style="--i:2">D</span><span style="--i:3">E</span><span style="--i:4">:</span><span style="--i:5"> </span><span style="--i:6">4</span><span style="--i:7">0</span><span style="--i:8">4</span></div>
     <div class="jp">頁ハ、存在シナイ</div>
   </div>
+  <a class="home" href="/" lang="en">Go to the home page</a>
 
 </body>
 </html>
