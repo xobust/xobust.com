@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostList from '../../components/PostList.astro';
+import { getPosts } from '../../lib/posts';
+const posts = await getPosts();
+---
+<Base title="Blog" description="Writing by Alexander Westberg.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Blog</h1>
+      {posts.length === 0 && <p>Nothing published yet. The <a href="/rss.xml">RSS feed</a> will have the first post when it's out.</p>}
+    </header>
+    <section class="section"><PostList posts={posts} heading="h2" /></section>
+  </div>
+</Base>

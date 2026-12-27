@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>404 — Page Not Found</title>
+
+  <!-- Web fallback for the Japanese line (used only if Matisse EB isn't installed) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-jp@5/900.css">
+
+  <style>
+    /* Web fallback for Century Schoolbook: URW Century Schoolbook L (GPL clone) */
+    @font-face {
+      font-family: "Century Schoolbook Web";
+      src: url("https://cdn.jsdelivr.net/npm/century-schoolbook-l@1.0.0/fonts/CenturySchL-Bold.woff2") format("woff2");
+      font-weight: 700 900;
+      font-display: swap;
+    }
+
+    /*
+     * Proportions measured from a 4:3 broadcast title card.
+     * --h is 1% of the card's height; the card is scaled to fit the viewport.
+     */
+    :root {
+      --h: min(1vh, 0.75vw);
+
+      --font-title: "Century Schoolbook", "New Century Schoolbook", "Century",
+                    "Century Schoolbook Web", "Times New Roman", Times, serif;
+      --font-code: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      --font-jp: "FOT-Matisse Pro EB", "FOT-マティス Pro EB", "Matisse EB",
+                 "MatissePro-EB", "Noto Serif JP", "Hiragino Mincho ProN",
+                 "Yu Mincho", serif;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #000;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .card {
+      box-sizing: border-box;
+      width: calc(var(--h) * 133.33);
+      height: calc(var(--h) * 100);
+      padding: calc(var(--h) * 11.5) 0 0 calc(var(--h) * 10.8);
+
+      /* Cel bloom: a tight core glow plus wider, fainter halos */
+      text-shadow:
+        0 0 calc(var(--h) * 0.2) #fff,
+        0 0 calc(var(--h) * 0.9) rgba(255, 255, 255, 0.7),
+        0 0 calc(var(--h) * 2.2) rgba(255, 255, 255, 0.4),
+        0 0 calc(var(--h) * 6)   rgba(255, 255, 255, 0.2);
+      filter: blur(0.3px) contrast(1.1);
+
+      /*
+       * Cut in from black (opacity), then breathe (filter brightness).
+       * The cut keeps no fill-forwards end state, so if it misbehaves
+       * the card falls back to its normal, fully visible opacity.
+       */
+      animation:
+        cut 0.5s linear backwards,
+        breathe 4s ease-in-out 0.5s infinite;
+    }
+
+    /* iOS: use the visible viewport height, not the height behind the toolbars */
+    @supports (height: 1dvh) {
+      :root { --h: min(1dvh, 0.75vw); }
+      body  { height: 100dvh; }
+    }
+
+    /* Line boxes are one cap-height tall; margins tuned to the measured gaps */
+    .card div {
+      transform-origin: left;
+      white-space: nowrap;
+    }
+
+    /* Big lines: Century Bold, squeezed to 61% width with tight spacing */
+    .line-small,
+    .line-large {
+      font-family: var(--font-title);
+      font-weight: 700;
+      text-transform: uppercase;
+      line-height: 0.722;
+      letter-spacing: -0.07em;
+      transform: scaleX(0.61);
+    }
+
+    .line-small {
+      font-size: calc(var(--h) * 15.17);
+      margin-bottom: calc(var(--h) * 2.8);
+    }
+
+    .line-large {
+      margin-top: calc(var(--h) * 3.61);
+      font-size: calc(var(--h) * 24.72);
+    }
+
+    /* Code line: Helvetica Bold, squeezed to 76% width */
+    .code {
+      margin-top: calc(var(--h) * 2.72);
+      font-family: var(--font-code);
+      font-size: calc(var(--h) * 8.73);
+      font-weight: 700;
+      line-height: 0.717;
+      letter-spacing: -0.02em;
+      transform: scaleX(0.76);
+      height: 0.717em; /* keeps the line's space while it's still empty */
+    }
+
+    /*
+     * Typewriter, CSS only. Each character is a span with its index in --i.
+     * It stays hidden until 0.7s + i × 90ms, then shows. Only the "hidden"
+     * phase is animated, so if animations don't run the text just shows.
+     */
+    .code span {
+      --at: calc(700ms + var(--i) * 90ms);
+      animation: type 1ms var(--at) backwards;
+    }
+
+    @keyframes type {
+      from, to { visibility: hidden; }
+    }
+
+    /* Cursor: a glowing block after the newest character.
+       The negative margin means it takes up no space. */
+    .code span::after {
+      content: "";
+      display: inline-block;
+      width: 0.5em;
+      height: 0.717em;
+      margin: 0 -0.58em 0 0.08em;
+      background: #fff;
+      box-shadow: 0 0 0.15em #fff;
+      opacity: 0;
+      animation: caret-on 90ms var(--at);
+    }
+
+    /* After the last character the cursor blinks twice, then goes */
+    .code span:last-child::after {
+      animation: caret-blink 0.5s steps(1) var(--at) 4;
+    }
+
+    @keyframes caret-on {
+      from, to { opacity: 1; }
+    }
+
+    @keyframes caret-blink {
+      0%  { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* Japanese line sits where the episode title goes */
+    .jp {
+      margin-top: calc(var(--h) * 3.37);
+      font-family: var(--font-jp);
+      font-size: calc(var(--h) * 7.5);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    /* Soft vignette, like light falling off at the edge of a projected frame */
+    body::after {
+      content: "";
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 70%, rgba(0, 0, 0, 0.35));
+    }
+
+    /*
+     * Film grain: an inline SVG noise tile (feTurbulence, greyscale),
+     * on an oversized layer that jumps to a new position ~12 times a second.
+     */
+    body::before {
+      content: "";
+      position: fixed;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.09;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      animation: grain 0.6s steps(1) infinite;
+    }
+
+    @keyframes grain {
+      0%   { transform: translate(0, 0); }
+      14%  { transform: translate(-7%, 4%); }
+      28%  { transform: translate(5%, -9%); }
+      42%  { transform: translate(-11%, -3%); }
+      57%  { transform: translate(9%, 7%); }
+      71%  { transform: translate(-4%, 11%); }
+      85%  { transform: translate(12%, -5%); }
+    }
+
+    /* Respect the "reduce motion" setting: keep the grain, stop it jumping */
+    @media (prefers-reduced-motion: reduce) {
+      body::before,
+      .code span,
+      .code span::after { animation: none; }
+    }
+
+    /* Hard cut in from black: black for 0.4s, then snaps on */
+    @keyframes cut {
+      0%, 80%  { opacity: 0; }
+      81%, 100% { opacity: 1; }
+    }
+
+    /* Slow, subtle brightness drift, like a projector lamp breathing */
+    @keyframes breathe {
+      0%, 100% { filter: blur(0.3px) contrast(1.1) brightness(1); }
+      45%      { filter: blur(0.3px) contrast(1.1) brightness(0.97); }
+      55%      { filter: blur(0.3px) contrast(1.1) brightness(1.02); }
+    }
+  </style>
+</head>
+
+<body onclick="location.href = '/'">
+  <div class="card">
+    <div class="line-small">Page</div>
+    <div class="line-small">Not</div>
+    <div class="line-large">Found</div>
+    <div class="code"><span style="--i:0">C</span><span style="--i:1">O</span><span style="--i:2">D</span><span style="--i:3">E</span><span style="--i:4">:</span><span style="--i:5"> </span><span style="--i:6">4</span><span style="--i:7">0</span><span style="--i:8">4</span></div>
+    <div class="jp">頁ハ、存在シナイ</div>
+  </div>
+
+</body>
+</html>

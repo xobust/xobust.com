@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import ProjectList from '../components/ProjectList.astro';
+import { projects } from '../data/projects';
+import { SITE } from '../data/site';
+---
+<Base title="Projects" description="Game tooling, backend experiments and hardware reverse engineering by Alexander Westberg.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Projects</h1>
+      <p>Game tooling, backend experiments and hardware reverse engineering. The code is on <a href={SITE.github}>GitHub</a>.</p>
+    </header>
+    <section class="section"><ProjectList projects={projects} heading="h2" /></section>
+  </div>
+</Base>

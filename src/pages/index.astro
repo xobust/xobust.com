@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import Demo from '../components/Demo.astro';
+import ProjectList from '../components/ProjectList.astro';
+import PostList from '../components/PostList.astro';
+import { projects } from '../data/projects';
+import { getPosts } from '../lib/posts';
+
+const posts = (await getPosts()).slice(0, 3);
+---
+<Base>
+  <Demo>
+    <h1 class="headline">Backend engineer in Stockholm</h1>
+    <p class="lede">I build web applications, APIs and game integrations. Currently writing Go at Kivra.</p>
+    <a class="button" href="/projects/">See projects</a>
+  </Demo>
+
+  <div class="wrap">
+    <section class="section">
+      <div class="section-head"><h2 class="pixel">Selected projects</h2><a href="/projects/">All projects</a></div>
+      <ProjectList projects={projects.filter((project) => project.featured)} />
+    </section>
+
+    {posts.length > 0 && (
+      <section class="section">
+        <div class="section-head"><h2 class="pixel">Recent writing</h2><a href="/blog/">All posts</a></div>
+        <PostList posts={posts} />
+      </section>
+    )}
+  </div>
+</Base>
+
+<style>
+  .headline { font-weight: 200; font-size: clamp(2.6rem, 6vw, 4.25rem); line-height: 1.02; }
+  .lede { max-width: 32rem; font-size: 1.125rem; color: #c6cbd9; }
+</style>

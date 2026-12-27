@@ -1,0 +1,59 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+
+const experience = [
+  { years: '2026–now', title: 'Software Engineer, Kivra', text: 'Backend development in Go.' },
+  { years: '2026', title: 'Software Engineer, stealth startup', text: '' },
+  { years: '2025–2026', title: 'Senior Software Engineer, Hygglo', text: '' },
+  { years: '2025', title: 'Founding Engineer, early-stage startup', text: 'Accounting automation with Python and large language models.' },
+  { years: '2020–2025', title: 'Software Engineer, Challengermode', text: 'Game integrations and public APIs in .NET on Azure.' },
+  { years: '2018–2020', title: 'Software Engineer (part-time), Challengermode', text: 'Built and maintained the CS:GO integration in C# and SourcePawn.' },
+];
+const competitions = [
+  { years: '2019', title: 'Google Hash Code', text: '93rd globally, out of more than 6,000 contestants.' },
+  { years: '2018', title: 'Swedish Coding Cup', text: '41st place.' },
+  { years: '2017', title: 'Google Hash Code', text: '14th in Sweden, 579th globally.' },
+];
+---
+<Base title="About" description="Alexander Westberg is a backend engineer in Stockholm, currently writing Go at Kivra.">
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Hi, I'm Alexander</h1>
+      <p>I'm a backend engineer in Stockholm. I've spent more than five years building web applications, APIs and game integrations, at startups and mid-sized companies.</p>
+    </header>
+    <div class="about">
+      <div class="about-column">
+        <section>
+          <h2 class="pixel">What I work on</h2>
+          <p>Most of my career has been C#, .NET and Azure, including several years on game integrations and public APIs at Challengermode. Today I write Go at Kivra.</p>
+          <p>Outside work I run a small home server and take apart the hardware around it.</p>
+        </section>
+        <section>
+          <h2 class="pixel">Education</h2>
+          <ul class="timeline">
+            <li><span class="years">2015–2020</span><div><strong>Computer Science, KTH</strong><p>Bachelor's and master's. Master's thesis on programming languages.</p></div></li>
+          </ul>
+        </section>
+        <section>
+          <h2 class="pixel">Competitions</h2>
+          <ul class="timeline">
+            {competitions.map((item) => <li><span class="years">{item.years}</span><div><strong>{item.title}</strong><p>{item.text}</p></div></li>)}
+          </ul>
+        </section>
+      </div>
+      <div class="about-column">
+        <section>
+          <h2 class="pixel">Experience</h2>
+          <ul class="timeline">
+            {experience.map((item) => <li><span class="years">{item.years}</span><div><strong>{item.title}</strong>{item.text && <p>{item.text}</p>}</div></li>)}
+          </ul>
+        </section>
+        <section>
+          <h2 class="pixel">Contact</h2>
+          <p>Find me on <a href={SITE.linkedin}>LinkedIn</a> or <a href={SITE.github}>GitHub</a>.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+</Base>
