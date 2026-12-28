@@ -2,7 +2,7 @@ import { SITE } from './site';
 
 export interface Project {
   name: string;
-  year: number;
+  year: number | string;
   summary: string;
   tags: string[];
   links: { label: string; href: string }[];
@@ -12,6 +12,17 @@ export interface Project {
 const repo = (name: string) => ({ label: 'Repository', href: `${SITE.github}/${name}` });
 
 export const projects: Project[] = [
+  {
+    name: 'CoreRCON',
+    year: 'Since 2018',
+    summary: 'A .NET library for controlling game servers over the Source RCON protocol and reading their logs. Works with Counter-Strike 2, Team Fortress 2, Minecraft and others. I took over as maintainer, and it has passed 100,000 downloads on NuGet.',
+    tags: ['C#', '.NET', 'Open source'],
+    links: [
+      { label: 'Repository', href: 'https://github.com/Challengermode/CoreRcon' },
+      { label: 'NuGet', href: 'https://www.nuget.org/packages/CoreRCON' },
+    ],
+    featured: true,
+  },
   {
     name: 'cs2-log-proxy',
     year: 2026,
@@ -42,7 +53,6 @@ export const projects: Project[] = [
     summary: 'Finds and compares RAM prices from Swedish retailers. Upload a CSV of modules, filter by speed, capacity, die type and rank, then look up current prices through Prisjakt.',
     tags: ['Next.js', 'Bun', 'Cloudflare Workers'],
     links: [repo('hitta-ram')],
-    featured: true,
   },
   {
     name: 'Distraction-free blocklist',
