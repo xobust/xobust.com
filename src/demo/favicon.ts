@@ -1,46 +1,36 @@
 /**
- * Spins the torus in the browser tab by swapping the icon frame by frame.
+ * Shows the running effect in the browser tab, by copying it into the page's icon.
  * Works in Chrome, Edge and Firefox; Safari keeps showing the still icon.
  */
-import strip from './favicon-frames.png';
+const SIZE = 32; // a tab icon on a high-resolution screen
+const INTERVAL_MS = 120;
 
-const FRAMES = 24; // see tests/favicon.mjs, which draws them
-const FRAME_MS = 130;
+export interface Square { centerX: number; centerY: number; side: number }
 
-const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
-let frames: Promise<string[]> | null = null;
-let timer = 0;
-let current = 0;
-
-/** Cuts the strip into one small image per frame. */
-async function loadFrames(): Promise<string[]> {
-  const image = new Image();
-  image.src = strip.src;
-  await image.decode();
-  const size = image.height;
+/** Returns a function to call right after drawing, while the WebGL canvas still holds the picture. */
+export function createFavicon(source: HTMLCanvasElement) {
+  const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext('2d')!;
-  return Array.from({ length: FRAMES }, (_, i) => {
-    ctx.clearRect(0, 0, size, size);
-    ctx.drawImage(image, -i * size, 0);
-    return canvas.toDataURL();
-  });
-}
+  canvas.width = canvas.height = SIZE;
+  const ctx = canvas.getContext('2d');
+  let lastUpdate = -Infinity;
 
-let wanted = false;
+  return function update({ centerX, centerY, side }: Square, force = false) {
+    const now = performance.now();
+    if (!link || !ctx || (!force && now - lastUpdate < INTERVAL_MS)) return;
+    lastUpdate = now;
 
-export async function spinFavicon(on: boolean) {
-  wanted = on;
-  clearInterval(timer);
-  if (!on || !link) return;
-  try {
-    const images = await (frames ??= loadFrames());
-    if (!wanted) return; // paused while loading
-    clearInterval(timer);
-    timer = window.setInterval(() => {
-      current = (current + 1) % images.length;
-      link.href = images[current];
-    }, FRAME_MS);
-  } catch { /* keep the still icon */ }
+    ctx.save();
+    ctx.clearRect(0, 0, SIZE, SIZE);
+    ctx.beginPath();
+    ctx.roundRect(0, 0, SIZE, SIZE, SIZE * 0.22);
+    ctx.clip();
+    ctx.fillStyle = '#08090c';
+    ctx.fillRect(0, 0, SIZE, SIZE);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.filter = 'brightness(1.35)'; // tiny icons need more light
+    ctx.drawImage(source, centerX - side / 2, centerY - side / 2, side, side, 0, 0, SIZE, SIZE);
+    ctx.restore();
+    link.href = canvas.toDataURL();
+  };
 }

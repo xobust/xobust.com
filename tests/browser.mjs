@@ -2,7 +2,7 @@
 // console errors, dead internal links, sideways scrolling and that the shaders run.
 //   pnpm build && pnpm test            (once: pnpm exec playwright install chromium)
 //   SCREENSHOTS=some/folder pnpm test  also saves screenshots
-import { mkdirSync, readdirSync } from 'node:fs';
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DIST, fileFor, open as openPage } from './open.mjs';
 
@@ -74,17 +74,22 @@ const frame = (page) => page.locator('.demo canvas').screenshot();
   await page.waitForTimeout(600);
   const spinning = await icon();
   await page.waitForTimeout(300);
-  check(spinning.startsWith('data:image/png') && spinning !== await icon(), 'favicon: does not spin');
+  check(spinning.startsWith('data:image/png') && spinning !== await icon(), 'favicon: does not move');
 
   await pause.click();
   const stopped = await icon();
   const still = await frame(page);
   await page.waitForTimeout(300);
   check(still.equals(await frame(page)), 'demo: keeps moving when paused');
-  check(stopped === await icon(), 'favicon: keeps spinning when paused');
+  check(stopped === await icon(), 'favicon: keeps moving when paused');
   if (SHOTS) await page.screenshot({ path: join(SHOTS, 'torus.png') });
   await effect.click();
   check(await effect.textContent() === 'Tunnel', 'demo: switch did not show the tunnel');
+  const tunnelIcon = await icon();
+  check(stopped !== tunnelIcon, 'favicon: does not follow the effect');
+  if (SHOTS) for (const [name, url] of Object.entries({ torus: stopped, tunnel: tunnelIcon })) {
+    writeFileSync(join(SHOTS, `icon-${name}.png`), Buffer.from(url.split(',')[1], 'base64'));
+  }
   if (SHOTS) await page.screenshot({ path: join(SHOTS, 'tunnel.png') });
   await pause.click();
   await page.waitForTimeout(300);

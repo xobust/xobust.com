@@ -5,7 +5,7 @@
 import sceneSource from './scene.frag?raw';
 import postSource from './post.frag?raw';
 import { createPass, type Pass } from './webgl';
-import { spinFavicon } from './favicon';
+import { createFavicon } from './favicon';
 
 const EFFECTS = ['Torus', 'Tunnel']; // same order as effect() in scene.frag
 const EFFECT_SECONDS = 14;
@@ -62,6 +62,8 @@ export function startDemo(section: HTMLElement): boolean {
     gl!.framebufferTexture2D(gl!.FRAMEBUFFER, gl!.COLOR_ATTACHMENT0, gl!.TEXTURE_2D, texture, 0);
   }
 
+  const updateFavicon = createFavicon(canvas);
+
   // --- State. Both clocks only advance while the animation runs ---
   let time = 3;          // drives the motion
   let schedule = 0;      // decides which effect is showing
@@ -76,7 +78,8 @@ export function startDemo(section: HTMLElement): boolean {
     return index + Math.min(0.999, Math.max(0, dissolve));
   }
 
-  function draw() {
+  /** forceIcon updates the tab icon now, rather than a few times a second. */
+  function draw(forceIcon = true) {
     const sceneValue = currentScene();
 
     gl!.bindFramebuffer(gl!.FRAMEBUFFER, framebuffer);
@@ -98,6 +101,13 @@ export function startDemo(section: HTMLElement): boolean {
     gl!.uniform1f(post!.uniform('u_rows'), LOW_RES_ROWS);
     gl!.uniform1f(post!.uniform('u_time'), time % 100);
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
+
+    // The torus fills about this much of the height; WebGL counts y from the bottom, 2D from the top
+    updateFavicon({
+      centerX: canvas.width / 2 + offset[0] * canvas.height,
+      centerY: canvas.height / 2 - offset[1] * canvas.height,
+      side: canvas.height * zoom,
+    }, forceIcon);
 
     const effect = Math.floor(sceneValue);
     if (effect !== shownEffect) {
@@ -121,15 +131,13 @@ export function startDemo(section: HTMLElement): boolean {
     const ease = 1 - Math.exp(-delta * 4); // same smoothing at 60 and 120 Hz
     pointer[0] += (target[0] - pointer[0]) * ease;
     pointer[1] += (target[1] - pointer[1]) * ease;
-    draw();
+    draw(false);
     frameId = requestAnimationFrame(loop);
   }
 
   function update() {
     cancelAnimationFrame(frameId);
-    const running = !paused && onScreen && !document.hidden;
-    void spinFavicon(running);
-    if (!running) return;
+    if (paused || !onScreen || document.hidden) return;
     lastFrame = performance.now();
     frameId = requestAnimationFrame(loop);
   }

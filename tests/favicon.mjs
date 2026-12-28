@@ -1,24 +1,15 @@
-// Regenerates the favicon from the torus in src/demo/scene.frag:
-//   public/favicon.png         the still icon
-//   src/demo/favicon-frames.png  one full turn, as a strip of frames
+// Regenerates public/favicon.png, the still icon, from the torus in src/demo/scene.frag.
+// On the home page src/demo/favicon.ts replaces it with the running effect.
 // Run: pnpm build && node tests/favicon.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
 import { open } from './open.mjs';
 
-const FRAMES = 24;       // must match src/demo/favicon.ts
-const STILL_SIZE = 96;
-const FRAME_SIZE = 32;   // a tab icon on a high-resolution screen
-const TURN = Math.PI;    // seconds until the twist (t * 0.5) looks the same again: a quarter turn
+const SIZE = 96;
+const TIME = 3; // where the home page starts
 
-// Hold the tilt still, so the last frame leads back into the first
-let shader = readFileSync(new URL('../src/demo/scene.frag', import.meta.url), 'utf8');
-for (const wobble of ['sin(t * 0.3)', 'sin(t * 0.23)']) {
-  if (!shader.includes(wobble)) throw new Error(`scene.frag no longer contains ${wobble}`);
-  shader = shader.replace(wobble, '0.0');
-}
-
+const shader = readFileSync(new URL('../src/demo/scene.frag', import.meta.url), 'utf8');
 const page = await open('/404.html', {});
-const [still, strip] = await page.evaluate(({ shader, FRAMES, STILL_SIZE, FRAME_SIZE, TURN }) => {
+const icon = await page.evaluate(({ shader, SIZE, TIME }) => {
   const big = 256; // draw large, then shrink for smooth edges
   const glCanvas = Object.assign(document.createElement('canvas'), { width: big, height: big });
   const gl = glCanvas.getContext('webgl', { preserveDrawingBuffer: true });
@@ -46,26 +37,19 @@ const [still, strip] = await page.evaluate(({ shader, FRAMES, STILL_SIZE, FRAME_
   gl.uniform1f(at('u_zoom'), 0.98);
   gl.uniform1f(at('u_scene'), 0); // the torus
 
-  function drawFrames(size, count) {
-    const canvas = Object.assign(document.createElement('canvas'), { width: size * count, height: size });
-    const ctx = canvas.getContext('2d');
-    ctx.imageSmoothingQuality = 'high';
-    for (let i = 0; i < count; i++) {
-      gl.uniform1f(at('u_time'), (i / FRAMES) * TURN);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(i * size, 0, size, size, size * 0.22);
-      ctx.clip();
-      ctx.filter = 'brightness(1.35)'; // tiny icons need more light
-      ctx.drawImage(glCanvas, i * size, 0, size, size);
-      ctx.restore();
-    }
-    return canvas.toDataURL('image/png').split(',')[1];
-  }
-  return [drawFrames(STILL_SIZE, 1), drawFrames(FRAME_SIZE, FRAMES)];
-}, { shader, FRAMES, STILL_SIZE, FRAME_SIZE, TURN });
+  gl.uniform1f(at('u_time'), TIME);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+  const canvas = Object.assign(document.createElement('canvas'), { width: SIZE, height: SIZE });
+  const ctx = canvas.getContext('2d');
+  ctx.beginPath();
+  ctx.roundRect(0, 0, SIZE, SIZE, SIZE * 0.22);
+  ctx.clip();
+  ctx.imageSmoothingQuality = 'high';
+  ctx.filter = 'brightness(1.35)'; // tiny icons need more light
+  ctx.drawImage(glCanvas, 0, 0, SIZE, SIZE);
+  return canvas.toDataURL('image/png').split(',')[1];
+}, { shader, SIZE, TIME });
 await page.context().browser().close();
 
-writeFileSync(new URL('../public/favicon.png', import.meta.url), Buffer.from(still, 'base64'));
-writeFileSync(new URL('../src/demo/favicon-frames.png', import.meta.url), Buffer.from(strip, 'base64'));
+writeFileSync(new URL('../public/favicon.png', import.meta.url), Buffer.from(icon, 'base64'));
