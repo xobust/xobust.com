@@ -70,10 +70,18 @@ const frame = (page) => page.locator('.demo canvas').screenshot();
   const pause = page.locator('[data-control="pause"]');
   check(await effect.textContent() === 'Torus', 'demo: should open on the torus');
 
+  const icon = () => page.evaluate(() => document.querySelector('link[rel="icon"]').href);
+  await page.waitForTimeout(600);
+  const spinning = await icon();
+  await page.waitForTimeout(300);
+  check(spinning.startsWith('data:image/png') && spinning !== await icon(), 'favicon: does not spin');
+
   await pause.click();
+  const stopped = await icon();
   const still = await frame(page);
   await page.waitForTimeout(300);
   check(still.equals(await frame(page)), 'demo: keeps moving when paused');
+  check(stopped === await icon(), 'favicon: keeps spinning when paused');
   if (SHOTS) await page.screenshot({ path: join(SHOTS, 'torus.png') });
   await effect.click();
   check(await effect.textContent() === 'Tunnel', 'demo: switch did not show the tunnel');

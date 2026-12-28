@@ -36,6 +36,14 @@ draft: true        # remove to publish
 | `public/404.html` | standalone 404 page, not part of the Astro layout |
 | `public/_headers` | response headers on Cloudflare |
 
+## Pictures made from the effect
+
+After changing the torus, regenerate the favicon and the picture shown when the site is shared:
+
+```sh
+pnpm build && node tests/favicon.mjs && node tests/social-image.mjs
+```
+
 ## Hosting
 
 Cloudflare Workers static assets, configured in `wrangler.jsonc`. Domains and redirects live in the

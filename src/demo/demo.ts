@@ -5,6 +5,7 @@
 import sceneSource from './scene.frag?raw';
 import postSource from './post.frag?raw';
 import { createPass, type Pass } from './webgl';
+import { spinFavicon } from './favicon';
 
 const EFFECTS = ['Torus', 'Tunnel']; // same order as effect() in scene.frag
 const EFFECT_SECONDS = 14;
@@ -112,7 +113,8 @@ export function startDemo(section: HTMLElement): boolean {
   let lastFrame = 0;
 
   function loop(now: number) {
-    const delta = Math.min(0.1, (now - lastFrame) / 1000);
+    // The first frame's timestamp can be slightly older than lastFrame, hence the lower limit
+    const delta = Math.min(0.1, Math.max(0, (now - lastFrame) / 1000));
     lastFrame = now;
     time += delta;
     schedule += delta;
@@ -125,7 +127,9 @@ export function startDemo(section: HTMLElement): boolean {
 
   function update() {
     cancelAnimationFrame(frameId);
-    if (paused || !onScreen || document.hidden) return;
+    const running = !paused && onScreen && !document.hidden;
+    void spinFavicon(running);
+    if (!running) return;
     lastFrame = performance.now();
     frameId = requestAnimationFrame(loop);
   }
